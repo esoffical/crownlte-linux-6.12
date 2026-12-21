@@ -1,0 +1,40 @@
+name: Build Note 9 Linux 6.12
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            bc bison build-essential flex \
+            libssl-dev libelf-dev dwarves \
+            clang-18 lld-18 llvm-18 \
+            python3 git
+
+      - name: Configure kernel
+        run: |
+          make O=out ARCH=arm64 LLVM=-18 crownlte-int14.config
+          make O=out ARCH=arm64 LLVM=-18 olddefconfig
+
+      - name: Build kernel
+        run: |
+          make -j$(nproc) O=out ARCH=arm64 LLVM=-18 Image dtbs
+
+      - name: Upload kernel
+        uses: actions/upload-artifact@v4
+        with:
+          name: crownlte-linux-6.12
+          path: |
+            out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/**/*.dtb
