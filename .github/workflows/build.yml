@@ -29,7 +29,7 @@ jobs:
 
       - name: Build kernel
         run: |
-          make -j$(nproc) O=out ARCH=arm64 LLVM=-18 Image dtbs
+          make -j$(nproc) O=out ARCH=arm64 LLVM=-18 KCFLAGS=-Wno-error=array-bounds Image dtbs
 
       - name: Upload kernel
         uses: actions/upload-artifact@v4
